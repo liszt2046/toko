@@ -69,7 +69,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate, NSWindowDelegate 
         }
         if button.toolTip != content.toolTip {
             button.toolTip = content.toolTip
-            button.setAccessibilityLabel(content.toolTip)
+            button.setAccessibilityLabel(content.spoken)
         }
     }
 

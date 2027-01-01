@@ -15,7 +15,7 @@ import Testing
         )
         #expect(found[.fiveHour]?.resetsAt == date(5000))
         #expect(found[.fiveHour]?.capturedAt == date(1000))
-        let presenter = Presenter()
+        let presenter = Presenter(language: .english)
         #expect(found.mapValues { presenter.percentage($0, now: date(1000)) } == [.fiveHour: "12%", .sevenDay: "31%"])
     }
 
@@ -43,8 +43,8 @@ import Testing
         }
         // One that an earlier version saved must not end the app either.
         let saved = Snapshot(fiveHour: LimitReading(usedPercentage: 1, resetsAt: date(1e300), capturedAt: date(0)))
-        #expect(!Presenter().toolTip(saved, now: date(0)).isEmpty)
-        #expect(Presenter().rows(saved, now: date(0)).count == 1)
+        #expect(!Presenter(language: .english).toolTip(saved, now: date(0)).isEmpty)
+        #expect(Presenter(language: .english).rows(saved, now: date(0)).count == 1)
     }
 
     @Test func ignoresEverythingElse() {
@@ -53,7 +53,7 @@ import Testing
     }
 
     @Test func everyWholePercentageIsShownExactly() {
-        let presenter = Presenter()
+        let presenter = Presenter(language: .english)
         for percent in 0...100 {
             let reading = LimitReading(
                 usedPercentage: Double(percent) / 100 * 100, resetsAt: date(10), capturedAt: date(0)

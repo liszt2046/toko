@@ -5,6 +5,7 @@ import TokoCore
 @MainActor
 final class AppModel: ObservableObject {
     private enum Setting {
+        static let language = "language"
         static let opensAtLogin = "opensAtLogin"
         static let builtAt = "builtAt"
     }
@@ -18,9 +19,11 @@ final class AppModel: ObservableObject {
     /// a compiler plugin that ships with Xcode but not the Command Line Tools.
     @Published var confirmsConnect = false
 
+    @Published private(set) var languageChoice: LanguageChoice
     @Published private(set) var loginItemState = LoginItemService.state
 
-    var presenter: Presenter { Presenter() }
+    var language: Language { languageChoice.language() }
+    var presenter: Presenter { Presenter(language: language) }
 
     private var paths = AppPaths()
     private var claude: ClaudeCLI?
@@ -44,6 +47,7 @@ final class AppModel: ObservableObject {
     }
 
     init() {
+        languageChoice = LanguageChoice(saved: UserDefaults.standard.string(forKey: Setting.language))
         let builtAt = Bundle.main.executableURL
             .flatMap { try? FileManager.default.attributesOfItem(atPath: $0.path)[.modificationDate] as? Date }?
             .timeIntervalSince1970 ?? 0
@@ -156,7 +160,9 @@ final class AppModel: ObservableObject {
         } catch {
             // What was known before still stands: a failed check is no sign-out.
             retryDelay.failed()
-            notice = Notice(.status, "暫時無法讀取登入狀態，會自動重試。")
+            notice = Notice(.status, language.text(
+                "暫時無法讀取登入狀態，會自動重試。", "Couldn't read the sign-in status. Trying again automatically."
+            ))
         }
     }
 
@@ -208,7 +214,10 @@ final class AppModel: ObservableObject {
             do {
                 let readings = try await claude.currentLimits(in: paths.queryFolder)
                 if readings.isEmpty {
-                    notice = Notice(.refresh, "Claude Code 沒有回報額度，你的方案可能不提供這項資料。也可以執行 claude update 更新後再試。")
+                    notice = Notice(.refresh, language.text(
+                        "Claude Code 沒有回報額度，你的方案可能不提供這項資料。也可以執行 claude update 更新後再試。",
+                        "Claude Code didn't report any limits. Your plan may not provide them. You can also run claude update, then try again."
+                    ))
                 } else {
                     try SnapshotStore(paths: paths).record(readings)
                     refreshLocal()
@@ -216,7 +225,10 @@ final class AppModel: ObservableObject {
                         .joined(separator: "\n"))
                 }
             } catch {
-                notice = Notice(.refresh, "無法取得目前用量。請確認網路連線與登入狀態後再試。")
+                notice = Notice(.refresh, language.text(
+                    "無法取得目前用量。請確認網路連線與登入狀態後再試。",
+                    "Couldn't get your current usage. Check your connection and sign-in, then try again."
+                ))
                 // Being signed out is a likely reason, and the panel can then say so.
                 await refreshAccount()
             }
@@ -237,7 +249,10 @@ final class AppModel: ObservableObject {
     func cancelSignIn() { signIn?.cancel() }
 
     private func signInFailed() {
-        notice = Notice(.signIn, "登入沒有完成。可以改在終端機執行 claude auth login。")
+        notice = Notice(.signIn, language.text(
+            "登入沒有完成。可以改在終端機執行 claude auth login。",
+            "Sign-in didn't finish. You can run claude auth login in Terminal instead."
+        ))
     }
 
     func connect() {
@@ -246,11 +261,22 @@ final class AppModel: ObservableObject {
             notice = nil
         } catch StatusLineIntegration.IntegrationError.unreadableSettings(let fullPath) {
             let path = NSString(string: fullPath).abbreviatingWithTildeInPath
-            notice = Notice(.connection, "無法讀取 \(path)，或它不是有效的 JSON。未做任何修改。")
+            notice = Notice(.connection, language.text(
+                "無法讀取 \(path)，或它不是有效的 JSON。未做任何修改。",
+                "\(path) can't be read, or isn't valid JSON. Nothing was changed."
+            ))
         } catch {
-            notice = Notice(.connection, "連接失敗，設定未變更。")
+            notice = Notice(.connection, language.text(
+                "連接失敗，設定未變更。", "Couldn't connect. Your settings weren't changed."
+            ))
         }
         refreshLocal()
+    }
+
+    func choose(_ choice: LanguageChoice) {
+        UserDefaults.standard.set(choice.saved, forKey: Setting.language)
+        languageChoice = choice
+        notice = nil // written in the earlier language
     }
 
     func toggleOpensAtLogin() {
@@ -268,7 +294,10 @@ final class AppModel: ObservableObject {
             LoginItemService.openSystemSettings()
         }
         if !failed { UserDefaults.standard.set(turnsOn, forKey: Setting.opensAtLogin) }
-        notice = failed ? Notice(.connection, "無法變更這項設定。請到「系統設定 > 一般 > 登入項目與延伸功能」手動調整。") : nil
+        notice = failed ? Notice(.connection, language.text(
+            "無法變更這項設定。請到「系統設定 > 一般 > 登入項目與延伸功能」手動調整。",
+            "Couldn't change this. You can set it in System Settings > General > Login Items & Extensions."
+        )) : nil
     }
 
     func open(_ address: String) {

@@ -143,7 +143,7 @@ import Testing
         #expect(try drawStatusLine(session(five: 72)).output == "5h 72%\n")
         dashboard.snapshot = SnapshotStore(paths: paths).load()
         #expect(dashboard.stage == .ready)
-        #expect(Presenter().menuBarTitle(dashboard.snapshot, now: Date()) == "72%")
+        #expect(Presenter(language: .english).menuBarTitle(dashboard.snapshot, now: Date()) == "72%")
 
         try integration.disable()
         #expect(try settings() == original)
@@ -239,7 +239,7 @@ import Testing
 
         let store = SnapshotStore(paths: paths)
         try store.record(try await claude.currentLimits(in: paths.queryFolder))
-        let presenter = Presenter()
+        let presenter = Presenter(language: .english)
         #expect(presenter.statusLine(store.load(), now: Date()) == "5h 29% · 7d 31%")
 
         // Drawing the idle session again must not bring the old figure back.

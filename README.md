@@ -16,11 +16,11 @@ Your Claude plan limits in the macOS menu bar: how much you've used, when it res
 - The line on each bar marks the time now. If the bar is past the line, your average pace would use up the limit before it resets.
 - Warns you when the limit won't last until its reset, or once 90% is used. Warnings show a symbol as well as a color.
 - Can open at login. Turn it on in the **⋯** menu.
-- The **⋯** menu also opens your usage page on claude.ai and quits Toko (⌘Q).
+- The **⋯** menu also opens your usage page on claude.ai, changes the language and quits Toko (⌘Q).
 - Shows your subscription plan, if Claude Code reports it.
 - Counts the tokens Claude Code used on this Mac today, in the last 7 days and in the last 30 days.
 - Sign-in is handled by the official Claude Code in your browser.
-- The interface is in Traditional Chinese.
+- Available in English and Traditional Chinese. It follows your system language unless you choose one in the **⋯** menu. Any other system language gets English.
 
 ## Requirements
 
@@ -132,6 +132,8 @@ make clean
 | `Sources/Toko` | The menu bar item and its panel |
 | `Tests/TokoCoreTests` | Unit tests |
 | `Tests/TokoIntegrationTests` | Runs the real helper and the real install and uninstall scripts against a stand-in for `claude`. Needs no account or network. |
+
+To add a language, start with `Sources/TokoCore/Language.swift`. Each text is written next to its translation, in calls to `text(…)`.
 
 The tests work in temporary folders. They don't touch your `~/.claude` or an installed Toko.
 

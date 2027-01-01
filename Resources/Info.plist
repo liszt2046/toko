@@ -13,8 +13,8 @@
     <key>TokoDevelopment</key><string></string>
     <key>LSMinimumSystemVersion</key><string>15.0</string>
     <key>LSUIElement</key><true/>
-    <key>CFBundleDevelopmentRegion</key><string>zh-Hant</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleLocalizations</key>
-    <array><string>zh-Hant</string></array>
+    <array><string>en</string><string>zh-Hant</string></array>
 </dict>
 </plist>

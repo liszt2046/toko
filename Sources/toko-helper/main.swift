@@ -45,7 +45,7 @@ func runStatusLine() -> Never {
         setenv(chainMarker, "1", 1)
         handOver(to: original, input: input)
     }
-    print(Presenter().statusLine(store.load(), now: Date()))
+    print(Presenter(language: .english).statusLine(store.load(), now: Date()))
     exit(0)
 }
 
