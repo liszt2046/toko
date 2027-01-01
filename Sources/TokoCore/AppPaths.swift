@@ -35,5 +35,4 @@ public struct AppPaths: Sendable, Equatable {
     public var integrationLock: URL { support.appendingPathComponent("integration.lock") }
     public var installedHelper: URL { support.appendingPathComponent("bin/toko-helper") }
     public var settingsFile: URL { claudeConfig.appendingPathComponent("settings.json") }
-    public var projects: URL { claudeConfig.appendingPathComponent("projects", isDirectory: true) }
 }

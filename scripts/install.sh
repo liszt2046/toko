@@ -59,7 +59,7 @@ elif "$folder/Toko.app/Contents/MacOS/toko-helper" enable; then
   echo "Connected through statusLine in $("$folder/Toko.app/Contents/MacOS/toko-helper" settings-path)"
   echo "A backup of the earlier settings, if there were any, is beside it. Undo with: make uninstall"
 else
-  # The settings are unchanged then, and the app still works for token counts.
+  # The settings are unchanged then, and the app can connect later.
   echo "Couldn't connect, so your settings were left as they were." >&2
   echo "Check that $config/settings.json is valid JSON, then press \"Show my limits\" in Toko." >&2
 fi

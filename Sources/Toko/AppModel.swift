@@ -27,16 +27,13 @@ final class AppModel: ObservableObject {
 
     private var paths = AppPaths()
     private var claude: ClaudeCLI?
-    private let scanner = TranscriptScanner()
     private var signIn: Task<Void, Never>?
     private var isRefreshingAccount = false
-    private var isScanning = false
     private var accountCheckedAt = Date.distantPast
     private var accountTriedAt = Date.distantPast
     private var retryDelay = RetryDelay()
     private var hasUpdatedHelper = false
     private var isPanelOpen = false
-    private var usageScannedAt = Date.distantPast
     private var limitsTriedAt = Date.distantPast
 
     private var integration: StatusLineIntegration { StatusLineIntegration(paths: paths) }
@@ -110,19 +107,6 @@ final class AppModel: ObservableObject {
         if dashboard.isConnected, !hasUpdatedHelper {
             hasUpdatedHelper = true
             try? integration.installHelper(from: bundledHelper)
-        }
-
-        // Only the panel shows token counts. The first scan is the long one, so
-        // it is done ahead of time.
-        guard !isScanning, now.timeIntervalSince(usageScannedAt) > 60,
-              isPanelOpen || dashboard.usage == nil
-        else { return }
-        isScanning = true
-        let projects = paths.projects
-        Task(priority: .utility) {
-            dashboard.usage = await scanner.usage(in: projects)
-            usageScannedAt = Date()
-            isScanning = false
         }
     }
 

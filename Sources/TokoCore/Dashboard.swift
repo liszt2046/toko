@@ -17,7 +17,6 @@ public struct Dashboard: Equatable, Sendable {
     public var auth: AuthStatus?
     public var isConnected = false
     public var snapshot = Snapshot()
-    public var usage: TokenUsage?
 
     public init() {}
 

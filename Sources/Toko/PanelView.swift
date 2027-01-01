@@ -10,7 +10,7 @@ struct PanelView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             header
             content
             if let message = model.message {
@@ -20,10 +20,6 @@ struct PanelView: View {
                 }
                 .font(.callout)
                 .accessibilityElement(children: .combine)
-            }
-            if let usage = model.dashboard.usage {
-                Divider()
-                tokens(usage)
             }
             Divider()
             footer
@@ -37,14 +33,14 @@ struct PanelView: View {
         HStack(spacing: 8) {
             Image(nsImage: NSApplication.shared.applicationIconImage)
                 .resizable()
-                .frame(width: 32, height: 32)
-                .padding(.leading, -3) // the icon's own margin
+                .frame(width: 28, height: 28)
+                .padding(.leading, -2) // the icon's own margin
                 .accessibilityHidden(true)
-            Text(text("Claude 用量", "Claude usage")).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(text("Claude 用量", "Claude usage")).font(.system(size: 13, weight: .semibold)).accessibilityAddTraits(.isHeader)
             Spacer()
             if let auth = model.dashboard.auth, auth.usesSubscription, let plan = auth.planName {
                 Text(plan)
-                    .font(.caption)
+                    .font(.system(size: 11))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(Palette.clay.opacity(0.2), in: Capsule())
@@ -81,8 +77,8 @@ struct PanelView: View {
                 ) { model.startSignIn() }
             }
         case .noSubscription:
-            Text(text("目前不是以 Claude 訂閱帳號登入，因此沒有方案額度。",
-                      "You aren't signed in with a Claude subscription, so there are no plan limits."))
+            Text(text("目前不是以 Claude 訂閱帳號登入，因此沒有方案額度。如果你有訂閱，請在終端機執行 claude auth login。",
+                      "You aren't signed in with a Claude subscription, so there are no plan limits. If you have one, run claude auth login in Terminal."))
                 .fixedSize(horizontal: false, vertical: true)
         case .connectStatusLine:
             connect
@@ -147,38 +143,6 @@ struct PanelView: View {
         }
     }
 
-    private func tokens(_ usage: TokenUsage) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(text("這台 Mac 的 Claude Code token（含快取）", "Claude Code tokens on this Mac (incl. cache)"))
-                .font(.caption)
-                .accessibilityAddTraits(.isHeader)
-                .foregroundStyle(Palette.note)
-            HStack(alignment: .top, spacing: 0) {
-                tokenColumn(text("今天", "Today"), usage.today)
-                tokenColumn(text("近 7 天", "Last 7 days"), usage.last7Days)
-                tokenColumn(text("近 30 天", "Last 30 days"), usage.last30Days)
-            }
-        }
-    }
-
-    private func tokenColumn(_ title: String, _ count: TokenCount) -> some View {
-        let format = model.presenter.tokens
-        let details = text(
-            "輸入 \(format(count.input))、輸出 \(format(count.output))、快取寫入 \(format(count.cacheWrite))、快取讀取 \(format(count.cacheRead))",
-            "Input \(format(count.input)), output \(format(count.output)), cache write \(format(count.cacheWrite)), cache read \(format(count.cacheRead))"
-        )
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(format(count.total)).font(.system(size: 15, weight: .medium, design: .rounded)).monospacedDigit()
-            Text(title).font(.caption).foregroundStyle(Palette.note)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .help(details)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue("\(format(count.total)) token. \(details)")
-    }
-
     private var refreshCost: String {
         text("傳送一則極短的訊息給 Claude 以取得目前用量，會用掉極少額度。如果 5 小時額度尚未開始計時，會從現在開始。",
              "Sends Claude one very short message to get your current usage. Uses a tiny part of your limit, and starts a 5-hour window if none is running.")
@@ -206,12 +170,12 @@ struct PanelView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             refreshButton
             Text(model.isRefreshing
                 ? text("更新中…", "Updating…")
                 : model.presenter.updated(model.dashboard.snapshot, now: model.now) ?? "Toko")
-                .font(.caption)
+                .font(.system(size: 11))
                 .foregroundStyle(Palette.note)
                 .lineLimit(1)
             Spacer()
@@ -274,9 +238,9 @@ private struct LimitRowView: View {
     let language: Language
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(row.title).font(isMain ? .body : .callout)
+                Text(row.title).font(.system(size: 13, weight: .semibold))
                 Spacer()
                 if row.hasFigure, language == .chinese { usedWord("已用") }
                 if row.level != .normal {
@@ -287,22 +251,25 @@ private struct LimitRowView: View {
                         .foregroundStyle(Palette.color(for: row.level))
                 }
                 Text(row.percentage)
-                    .font(.system(size: isMain && row.hasFigure ? 30 : 17, weight: .semibold, design: .rounded))
+                    .font(.system(size: isMain && row.hasFigure ? 24 : 17, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(!row.hasFigure || row.isStale && row.level == .normal ? Palette.note : Color.primary)
                 if row.hasFigure, language == .english { usedWord("used") }
             }
             UsageBar(fraction: row.fraction, elapsed: row.elapsed, color: Palette.color(for: row.level, isStale: row.isStale))
-            Text(row.reset)
-                .font(.subheadline)
-                .foregroundStyle(Palette.note)
-                .fixedSize(horizontal: false, vertical: true)
-            if let forecast = row.forecast {
-                Text(forecast)
-                    .font(.subheadline)
-                    .foregroundStyle(row.level == .normal ? Palette.note : Color.primary)
+            // First whether it will last, then when it starts over.
+            VStack(alignment: .leading, spacing: 2) {
+                if let forecast = row.forecast {
+                    Text(forecast)
+                        .font(.system(size: 12, weight: .medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(row.reset)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.note)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.top, 1)
         }
         .contentShape(Rectangle())
         .help(row.elapsed == nil ? "" : language.text(
@@ -315,7 +282,7 @@ private struct LimitRowView: View {
     }
 
     private func usedWord(_ word: String) -> some View {
-        Text(word).font(.caption).foregroundStyle(Palette.note)
+        Text(word).font(.system(size: 11)).foregroundStyle(Palette.note)
     }
 }
 
