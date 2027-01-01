@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version comes from the whole history
+      - name: Check the commit messages
+        run: scripts/version.sh check "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - run: swift --version
+      - run: swift test
+      - run: scripts/build.sh
+
+  # Tags and publishes a version if the new commits call for one.
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release # never two at once
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Release
+        run: |
+          version="$(scripts/version.sh next)"
+          if [ -z "$version" ]; then echo "Nothing to release."; exit 0; fi
+          scripts/version.sh notes > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "Toko $version" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          GH_TOKEN: ${{ github.token }}

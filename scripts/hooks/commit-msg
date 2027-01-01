@@ -1,0 +1,5 @@
+#!/bin/bash
+# Turns down commit messages that CI couldn't work out a version from.
+# Turn it on with: git config core.hooksPath scripts/hooks
+file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+exec "$(dirname "$0")/../version.sh" check-message "$file"
