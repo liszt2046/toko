@@ -4,6 +4,8 @@
 
 Your Claude plan limits in the macOS menu bar: how much you've used, when it resets, and whether it will last at your current pace.
 
+**Needs Claude Code and a Claude Pro, Max or Ultra subscription.** With a free account or an API key, Toko has nothing to show.
+
 > Unofficial project. Not affiliated with, or endorsed by, Anthropic.
 
 ## Features
@@ -18,7 +20,6 @@ Your Claude plan limits in the macOS menu bar: how much you've used, when it res
 - Can open at login. Turn it on in the **⋯** menu.
 - The **⋯** menu also opens your usage page on claude.ai, changes the language and quits Toko (⌘Q).
 - Shows your subscription plan, if Claude Code reports it.
-- Counts the tokens Claude Code used on this Mac today, in the last 7 days and in the last 30 days.
 - Sign-in is handled by the official Claude Code in your browser.
 - Available in English and Traditional Chinese. It follows your system language unless you choose one in the **⋯** menu. Any other system language gets English.
 
@@ -76,7 +77,7 @@ Refresh runs `claude -p`, Claude Code's documented [non-interactive mode](https:
 - **Some accounts have no five-hour limit.** The menu bar then shows the weekly one, such as `7d 34%`.
 - **Refresh uses a tiny part of your limit.** Claude Code reports limits only along with a response, so Refresh sends one very short message using Haiku. If no five-hour window is running, this starts one. Opening the panel does the same if the figures are over five minutes old, but not if that would start a window or if a limit is used up, when it could cost usage credits. Toko never sends anything in the background.
 - **The forecast is a straight line** from your average pace since the window began. It is hidden when the data is old or there is too little of it.
-- **The token counts aren't your total usage.** They cover Claude Code on this Mac only, and include cache reads and writes (rest the pointer on a number for details). They come from session files whose format isn't documented and may change. Claude Code keeps those files for about 30 days by default.
+- **Figures can be a percentage point lower than on your usage page.** Toko shows what Claude Code reports, which comes in whole percents.
 - A `statusLine` in a project's own settings overrides yours, so Toko gets no data from those projects.
 - If you switch accounts entirely in Terminal, the earlier account's figures stay until the next response. Press Refresh to replace them.
 - If you set `CLAUDE_CONFIG_DIR` only in your shell's start-up files, Toko can't see it when opened from Finder.
@@ -86,7 +87,6 @@ Refresh runs `claude -p`, Claude Code's documented [non-interactive mode](https:
 - Toko doesn't read or store tokens, passwords, cookies or Keychain items.
 - It makes no network requests of its own. The official `claude` on your Mac handles sign-in and Refresh, and web pages open in your browser.
 - In `~/Library/Application Support/Toko` it keeps limit figures, reset times, session IDs and what it needs to restore your settings.
-- From the session files in `~/.claude/projects` it takes only token counts, times and message IDs. It doesn't store any conversation text.
 
 ## Uninstall
 

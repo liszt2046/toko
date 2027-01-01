@@ -555,8 +555,9 @@ import Testing
         let original = "{\"statusLine\":{\"type\":\"command\",\"command\":\"echo hi\"},\"x\":1}"
         try write(original)
         let app = try installFakeApp()
-        let transcript = paths.projects.appendingPathComponent("a.jsonl")
-        try FileManager.default.createDirectory(at: paths.projects, withIntermediateDirectories: true)
+        let projects = paths.claudeConfig.appendingPathComponent("projects")
+        let transcript = projects.appendingPathComponent("a.jsonl")
+        try FileManager.default.createDirectory(at: projects, withIntermediateDirectories: true)
         try Data("{}".utf8).write(to: transcript)
         try run(Self.helper, ["enable"])
         _ = try drawStatusLine(session(five: 5))

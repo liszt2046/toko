@@ -166,8 +166,8 @@ public struct Presenter: Sendable {
             default: break
             }
             let reset = language.text(
-                "\(duration(left))後重置 · \(clock(reading.resetsAt, now: now))",
-                "Resets in \(duration(left)) · \(clock(reading.resetsAt, now: now))"
+                "\(clock(reading.resetsAt, now: now)) 重置（\(duration(left))後）",
+                "Resets \(clock(reading.resetsAt, now: now)) (in \(duration(left)))"
             )
             let elapsed = min(1, max(0, 1 - left / kind.length))
             let description = forecast.map { describe($0, now: now) }
@@ -193,6 +193,7 @@ public struct Presenter: Sendable {
                         "時間已過 \(Int(elapsed * 100))%", "\(Int(elapsed * 100))% of the time has passed"
                     ),
                     language.text("\(spokenDuration(left))後重置", "resets in \(spokenDuration(left))"),
+                    clock(reading.resetsAt, now: now),
                     description,
                 ].compactMap { $0 }.joined(separator: language.text("，", ", "))
             )
@@ -256,7 +257,7 @@ public struct Presenter: Sendable {
             }
             return language.text(
                 "照平均速度，約 \(clock(date, now: now)) 用完",
-                "At your average pace, runs out around \(clock(date, now: now))"
+                "At average pace, runs out around \(clock(date, now: now))"
             )
         case .lasts(let projected):
             return language.text(
@@ -288,7 +289,7 @@ public struct Presenter: Sendable {
         }.joined(separator: " ")
     }
 
-    /// The time alone for today, and the weekday with it for other days.
+    /// The time alone for today, and the date with it for other days.
     func clock(_ date: Date, now: Date) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -297,19 +298,8 @@ public struct Presenter: Sendable {
         formatter.calendar = calendar
         formatter.timeZone = timeZone
         let time = uses12HourClock ? language.text("ah:mm", "h:mm a") : "HH:mm"
-        formatter.dateFormat = calendar.isDate(date, inSameDayAs: now) ? time : "EEE " + time
+        formatter.dateFormat = calendar.isDate(date, inSameDayAs: now)
+            ? time : language.text("M 月 d 日 ", "MMM d, ") + time
         return formatter.string(from: date)
-    }
-
-    public func tokens(_ count: Int) -> String {
-        func scaled(_ divisor: Double, _ unit: String) -> String {
-            String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), Double(count) / divisor) + unit
-        }
-        switch count {
-        case ..<1_000: return "\(count)"
-        case ..<999_950: return scaled(1_000, "K")
-        case ..<999_950_000: return scaled(1_000_000, "M")
-        default: return scaled(1_000_000_000, "B")
-        }
     }
 }

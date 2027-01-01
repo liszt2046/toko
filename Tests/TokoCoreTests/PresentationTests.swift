@@ -45,9 +45,9 @@ final class PresentationTests {
         }
         #expect(!tip(89).contains("每週"))
         #expect(tip(92).hasSuffix("\n每週額度：已用 92%"))
-        #expect(tip(100).hasSuffix("\n每週額度已用完，週五 09:00 重置"))
+        #expect(tip(100).hasSuffix("\n每週額度已用完，1 月 2 日 09:00 重置"))
         // Also once the five-hour window has ended.
-        #expect(tip(100, now: 5000).hasSuffix("\n每週額度已用完，週五 09:00 重置"))
+        #expect(tip(100, now: 5000).hasSuffix("\n每週額度已用完，1 月 2 日 09:00 重置"))
     }
 
     @Test func theMenuBarTurnsRedForEitherLimitButKeepsItsFigure() {
@@ -90,7 +90,7 @@ final class PresentationTests {
         let utc = Presenter(language: .english, timeZone: english.timeZone, uses12HourClock: true)
         #expect(taipei.clock(date(6 * 3600), now: date(0)) == "下午2:00")
         #expect(utc.clock(date(14 * 3600), now: date(0)) == "2:00 PM")
-        #expect(utc.clock(date(38 * 3600), now: date(0)) == "Fri 2:00 PM")
+        #expect(utc.clock(date(38 * 3600), now: date(0)) == "Jan 2, 2:00 PM")
         #expect(english.clock(date(14 * 3600), now: date(0)) == "14:00")
     }
 
@@ -157,8 +157,8 @@ final class PresentationTests {
     @Test func voiceOverGetsTheWholeRow() {
         let snapshot = Snapshot(fiveHour: reading(50, resets: 14_400))
         #expect(chinese.rows(snapshot, now: date(60))[0].spoken
-            == "警告，已用 50%，時間已過 20%，3 小時 59 分鐘後重置，照平均速度，約 09:00 用完")
-        #expect(english.rows(snapshot, now: date(1200))[0].spoken == "at least 50% used, resets in 3 hours 40 minutes")
+            == "警告，已用 50%，時間已過 20%，3 小時 59 分鐘後重置，12:00，照平均速度，約 09:00 用完")
+        #expect(english.rows(snapshot, now: date(1200))[0].spoken == "at least 50% used, resets in 3 hours 40 minutes, 04:00")
     }
 
     @Test func minutesAreLeftOutOfOldUpdateTimes() {
@@ -228,15 +228,15 @@ final class PresentationTests {
         #expect(english.duration(3601) == "1h 1m")
     }
 
-    @Test func tokenCounts() {
-        #expect([0, 999, 1500, 999_949, 999_950, 2_340_000, 1_200_000_000].map(english.tokens) == ["0", "999", "1.5K", "999.9K", "1.0M", "2.3M", "1.2B"])
-    }
-
-    @Test func otherDaysShowTheWeekday() {
-        // 1970-01-01 was a Thursday.
+    @Test func resetsShowTheDayAndTime() {
         let snapshot = Snapshot(sevenDay: reading(1, resets: 6 * 86_400))
-        #expect(chinese.rows(snapshot, now: date(0))[0].reset == "6 天後重置 · 週三 08:00")
-        #expect(english.rows(snapshot, now: date(0))[0].reset == "Resets in 6d · Wed 00:00")
+        #expect(chinese.rows(snapshot, now: date(0))[0].reset == "1 月 7 日 08:00 重置（6 天後）")
+        #expect(english.rows(snapshot, now: date(0))[0].reset == "Resets Jan 7, 00:00 (in 6d)")
+        let today = Snapshot(fiveHour: reading(1, resets: 4800))
+        #expect(chinese.rows(today, now: date(0))[0].reset == "09:20 重置（1 小時 20 分鐘後）")
+        #expect(english.rows(today, now: date(0))[0].reset == "Resets 01:20 (in 1h 20m)")
+        let taipei = Presenter(language: .chinese, timeZone: chinese.timeZone, uses12HourClock: true)
+        #expect(taipei.clock(date(6 * 3600), now: date(0)) == "下午2:00")
     }
 
     @Test func statusLineText() {

@@ -13,7 +13,7 @@ enum Palette {
     /// For figures that may be out of date.
     static let grey = dynamic(0x6E6E73, 0x98989D, stronger: 0x48484A, 0xC7C7CC)
     /// Small text. The system's secondary color is too pale for it.
-    static let note = dynamic(0x000000, 0xFFFFFF, stronger: 0x000000, 0xFFFFFF, alpha: 0.62, strongerAlpha: 0.85)
+    static let note = dynamic(0x000000, 0xFFFFFF, stronger: 0x000000, 0xFFFFFF, alpha: 0.66, strongerAlpha: 0.85)
     /// Around the bar's track, only with Increase Contrast.
     static let edge = dynamic(0x000000, 0xFFFFFF, stronger: 0x000000, 0xFFFFFF, alpha: 0, strongerAlpha: 0.7)
     /// For buttons with white text, in both modes.
